@@ -1,0 +1,21 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "gmlewis/hello-world"
+
+import {
+  "gmlewis/spin-moonbit-sdk/interface/wasi/http/types",
+}
+
+// Values
+pub fn cabi_realloc(Int32, Int32, Int32, Int32) -> Int32
+
+pub fn handle(@types.IncomingRequest, @types.ResponseOutparam) -> Unit
+
+pub fn wasmExportHandle(Int32, Int32) -> Unit
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

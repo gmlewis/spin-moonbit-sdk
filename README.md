@@ -84,10 +84,11 @@ $ ./run-wit-bindgen.sh
 
 That script is a thin wrapper around `cmd/wit-translate`, which drives
 `wit-bindgen` (installed via `cargo install wit-bindgen-cli`) and then
-reshapes its output into the layout documented inside that Go program. Note
-that `wit-bindgen` still emits the long-deprecated `moon.mod.json` /
-`moon.pkg.json` manifests; the wrapper lets the current `moon` compiler migrate
-those to `moon.mod` / `moon.pkg` rather than reimplementing the migration.
+reshapes its output into the layout documented inside that Go program. Current
+releases (0.64.x) emit `moon.mod` / `moon.pkg` directly. Older releases emit
+the long-deprecated `moon.mod.json` / `moon.pkg.json` manifests; the wrapper
+lets the current `moon` compiler migrate those rather than reimplementing the
+migration.
 
 ## Status
 
@@ -95,13 +96,13 @@ The code has been updated to support compiler:
 
 ```bash
 $ moon version --all
-moon 0.1.20261126 (ccd306a 2026-11-26) ~/.moon/bin/moon
-moonc v1.0.0-rc1+3c0520448 (2026-11-26) ~/.moon/bin/moonc
-moonrun 0.1.20261126 (ccd306a 2026-11-26) ~/.moon/bin/moonrun
+moon 0.1.20261207 (454d7df 2026-12-07) ~/.moon/bin/moon
+moonc v1.0.0-rc2+ca74ebe6d (2026-12-04) ~/.moon/bin/moonc
+moonrun 0.1.20261207 (454d7df 2026-12-07) ~/.moon/bin/moonrun
 
 and generator:
 
 ```bash
 $ wit-bindgen --version
-wit-bindgen-cli 0.62.0 (c604ee01c 2026-09-10)
+wit-bindgen-cli 0.64.0 (37650bbdd 2026-12-07)
 ```

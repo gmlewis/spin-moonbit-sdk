@@ -18,7 +18,11 @@ pub(all) struct Datetime {
   seconds : UInt64
   nanoseconds : UInt32
 }
+#deprecated
 pub fn Datetime::equal(Self, Self) -> Bool
+#deprecated
+pub fn Datetime::not_equal(Self, Self) -> Bool
+#deprecated
 pub fn Datetime::to_repr(Self) -> @debug.Repr
 
 // Type aliases

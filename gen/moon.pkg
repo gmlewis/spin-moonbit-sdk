@@ -2,15 +2,8 @@ import {
   "gmlewis/spin-moonbit-sdk/ffi",
 }
 
+pkgtype(kind: "library")
+
 options(
-  link: {
-    "wasm": {
-      "export-memory-name": "memory",
-      "heap-start-address": 16,
-      "exports": [
-        "cabi_realloc:cabi_realloc",
-        "wasmExportHandle:wasi:http/incoming-handler@0.2.0#handle",
-      ],
-    },
-  },
+  link: { "wasm": { "export-memory-name": "memory", "heap-start-address": 16 } },
 )

@@ -14,10 +14,14 @@ import {
 #derive(Eq, @debug.Debug)
 pub(all) struct Connection(Int32)
 pub fn Connection::drop(Self) -> Unit
+#deprecated
 pub fn Connection::equal(Self, Self) -> Bool
 pub fn Connection::execute(Self, String, Array[@rdbmsTypes.ParameterValue]) -> Result[UInt64, @rdbmsTypes.Error_]
+#deprecated
+pub fn Connection::not_equal(Self, Self) -> Bool
 pub fn Connection::open(String) -> Result[Self, @rdbmsTypes.Error_]
 pub fn Connection::query(Self, String, Array[@rdbmsTypes.ParameterValue]) -> Result[@rdbmsTypes.RowSet, @rdbmsTypes.Error_]
+#deprecated
 pub fn Connection::to_repr(Self) -> @debug.Repr
 
 // Type aliases

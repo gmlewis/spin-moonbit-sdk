@@ -49,8 +49,8 @@ jobs:
 
       - name: moon test
         run: |
-          moon test --target wasm
-          moon test --target js
+          moon test -j 12 --target wasm-gc --deny-warn
+          moon test -j 12 --target wasm --deny-warn
 
       - name: format diff
         run: |

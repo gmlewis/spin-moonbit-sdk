@@ -34,9 +34,13 @@ pub(all) enum ErrorCode {
   TEMPORARY_RESOLVER_FAILURE
   PERMANENT_RESOLVER_FAILURE
 }
+#deprecated
 pub fn ErrorCode::equal(Self, Self) -> Bool
 pub fn ErrorCode::from(Int32) -> Self
+#deprecated
+pub fn ErrorCode::not_equal(Self, Self) -> Bool
 pub fn ErrorCode::ordinal(Self) -> Int32
+#deprecated
 pub fn ErrorCode::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
@@ -44,7 +48,11 @@ pub(all) enum IpAddress {
   Ipv4((Byte, Byte, Byte, Byte))
   Ipv6((UInt32, UInt32, UInt32, UInt32, UInt32, UInt32, UInt32, UInt32))
 }
+#deprecated
 pub fn IpAddress::equal(Self, Self) -> Bool
+#deprecated
+pub fn IpAddress::not_equal(Self, Self) -> Bool
+#deprecated
 pub fn IpAddress::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
@@ -52,9 +60,13 @@ pub(all) enum IpAddressFamily {
   IPV4
   IPV6
 }
+#deprecated
 pub fn IpAddressFamily::equal(Self, Self) -> Bool
 pub fn IpAddressFamily::from(Int32) -> Self
+#deprecated
+pub fn IpAddressFamily::not_equal(Self, Self) -> Bool
 pub fn IpAddressFamily::ordinal(Self) -> Int32
+#deprecated
 pub fn IpAddressFamily::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
@@ -62,7 +74,11 @@ pub(all) enum IpSocketAddress {
   Ipv4(Ipv4SocketAddress)
   Ipv6(Ipv6SocketAddress)
 }
+#deprecated
 pub fn IpSocketAddress::equal(Self, Self) -> Bool
+#deprecated
+pub fn IpSocketAddress::not_equal(Self, Self) -> Bool
+#deprecated
 pub fn IpSocketAddress::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
@@ -70,7 +86,11 @@ pub(all) struct Ipv4SocketAddress {
   port : UInt32
   address : (Byte, Byte, Byte, Byte)
 }
+#deprecated
 pub fn Ipv4SocketAddress::equal(Self, Self) -> Bool
+#deprecated
+pub fn Ipv4SocketAddress::not_equal(Self, Self) -> Bool
+#deprecated
 pub fn Ipv4SocketAddress::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
@@ -80,13 +100,21 @@ pub(all) struct Ipv6SocketAddress {
   address : (UInt32, UInt32, UInt32, UInt32, UInt32, UInt32, UInt32, UInt32)
   scope_id : UInt32
 }
+#deprecated
 pub fn Ipv6SocketAddress::equal(Self, Self) -> Bool
+#deprecated
+pub fn Ipv6SocketAddress::not_equal(Self, Self) -> Bool
+#deprecated
 pub fn Ipv6SocketAddress::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Network(Int32)
 pub fn Network::drop(Self) -> Unit
+#deprecated
 pub fn Network::equal(Self, Self) -> Bool
+#deprecated
+pub fn Network::not_equal(Self, Self) -> Bool
+#deprecated
 pub fn Network::to_repr(Self) -> @debug.Repr
 
 // Type aliases

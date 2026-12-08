@@ -13,7 +13,11 @@ import {
 #derive(Eq, @debug.Debug)
 pub(all) struct TerminalInput(Int32)
 pub fn TerminalInput::drop(Self) -> Unit
+#deprecated
 pub fn TerminalInput::equal(Self, Self) -> Bool
+#deprecated
+pub fn TerminalInput::not_equal(Self, Self) -> Bool
+#deprecated
 pub fn TerminalInput::to_repr(Self) -> @debug.Repr
 
 // Type aliases

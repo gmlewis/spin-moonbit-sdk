@@ -13,9 +13,13 @@ import {
 #derive(Eq, @debug.Debug)
 pub(all) struct Connection(Int32)
 pub fn Connection::drop(Self) -> Unit
+#deprecated
 pub fn Connection::equal(Self, Self) -> Bool
+#deprecated
+pub fn Connection::not_equal(Self, Self) -> Bool
 pub fn Connection::open(String, String, String, UInt64) -> Result[Self, Error_]
 pub fn Connection::publish(Self, String, FixedArray[Byte], Qos) -> Result[Unit, Error_]
+#deprecated
 pub fn Connection::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
@@ -25,7 +29,11 @@ pub(all) enum Error_ {
   ConnectionFailed(String)
   Other(String)
 }
+#deprecated
 pub fn Error_::equal(Self, Self) -> Bool
+#deprecated
+pub fn Error_::not_equal(Self, Self) -> Bool
+#deprecated
 pub fn Error_::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
@@ -34,9 +42,13 @@ pub(all) enum Qos {
   AT_LEAST_ONCE
   EXACTLY_ONCE
 }
+#deprecated
 pub fn Qos::equal(Self, Self) -> Bool
 pub fn Qos::from(Int32) -> Self
+#deprecated
+pub fn Qos::not_equal(Self, Self) -> Bool
 pub fn Qos::ordinal(Self) -> Int32
+#deprecated
 pub fn Qos::to_repr(Self) -> @debug.Repr
 
 // Type aliases

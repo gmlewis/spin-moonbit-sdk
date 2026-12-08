@@ -13,9 +13,13 @@ import {
 #derive(Eq, @debug.Debug)
 pub(all) struct Connection(Int32)
 pub fn Connection::drop(Self) -> Unit
+#deprecated
 pub fn Connection::equal(Self, Self) -> Bool
 pub fn Connection::execute(Self, String, Array[Value]) -> Result[QueryResult, Error_]
+#deprecated
+pub fn Connection::not_equal(Self, Self) -> Bool
 pub fn Connection::open(String) -> Result[Self, Error_]
+#deprecated
 pub fn Connection::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
@@ -26,7 +30,11 @@ pub(all) enum Error_ {
   DatabaseFull
   Io(String)
 }
+#deprecated
 pub fn Error_::equal(Self, Self) -> Bool
+#deprecated
+pub fn Error_::not_equal(Self, Self) -> Bool
+#deprecated
 pub fn Error_::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
@@ -34,14 +42,22 @@ pub(all) struct QueryResult {
   columns : Array[String]
   rows : Array[RowResult]
 }
+#deprecated
 pub fn QueryResult::equal(Self, Self) -> Bool
+#deprecated
+pub fn QueryResult::not_equal(Self, Self) -> Bool
+#deprecated
 pub fn QueryResult::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
 pub(all) struct RowResult {
   values : Array[Value]
 }
+#deprecated
 pub fn RowResult::equal(Self, Self) -> Bool
+#deprecated
+pub fn RowResult::not_equal(Self, Self) -> Bool
+#deprecated
 pub fn RowResult::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
@@ -52,7 +68,11 @@ pub(all) enum Value {
   Blob(FixedArray[Byte])
   Null
 }
+#deprecated
 pub fn Value::equal(Self, Self) -> Bool
+#deprecated
+pub fn Value::not_equal(Self, Self) -> Bool
+#deprecated
 pub fn Value::to_repr(Self) -> @debug.Repr
 
 // Type aliases

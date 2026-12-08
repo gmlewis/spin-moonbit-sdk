@@ -15,7 +15,11 @@ pub(all) struct Column {
   name : String
   data_type : DbDataType
 }
+#deprecated
 pub fn Column::equal(Self, Self) -> Bool
+#deprecated
+pub fn Column::not_equal(Self, Self) -> Bool
+#deprecated
 pub fn Column::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
@@ -35,9 +39,13 @@ pub(all) enum DbDataType {
   BINARY
   OTHER
 }
+#deprecated
 pub fn DbDataType::equal(Self, Self) -> Bool
 pub fn DbDataType::from(Int32) -> Self
+#deprecated
+pub fn DbDataType::not_equal(Self, Self) -> Bool
 pub fn DbDataType::ordinal(Self) -> Int32
+#deprecated
 pub fn DbDataType::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
@@ -58,7 +66,11 @@ pub(all) enum DbValue {
   DbNull
   Unsupported
 }
+#deprecated
 pub fn DbValue::equal(Self, Self) -> Bool
+#deprecated
+pub fn DbValue::not_equal(Self, Self) -> Bool
+#deprecated
 pub fn DbValue::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
@@ -69,7 +81,11 @@ pub(all) enum Error_ {
   ValueConversionFailed(String)
   Other(String)
 }
+#deprecated
 pub fn Error_::equal(Self, Self) -> Bool
+#deprecated
+pub fn Error_::not_equal(Self, Self) -> Bool
+#deprecated
 pub fn Error_::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
@@ -89,7 +105,11 @@ pub(all) enum ParameterValue {
   Binary(FixedArray[Byte])
   DbNull
 }
+#deprecated
 pub fn ParameterValue::equal(Self, Self) -> Bool
+#deprecated
+pub fn ParameterValue::not_equal(Self, Self) -> Bool
+#deprecated
 pub fn ParameterValue::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
@@ -97,7 +117,11 @@ pub(all) struct RowSet {
   columns : Array[Column]
   rows : Array[Array[DbValue]]
 }
+#deprecated
 pub fn RowSet::equal(Self, Self) -> Bool
+#deprecated
+pub fn RowSet::not_equal(Self, Self) -> Bool
+#deprecated
 pub fn RowSet::to_repr(Self) -> @debug.Repr
 
 // Type aliases

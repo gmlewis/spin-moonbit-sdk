@@ -18,7 +18,11 @@ pub(all) enum Error_ {
   Provider(String)
   Other(String)
 }
+#deprecated
 pub fn Error_::equal(Self, Self) -> Bool
+#deprecated
+pub fn Error_::not_equal(Self, Self) -> Bool
+#deprecated
 pub fn Error_::to_repr(Self) -> @debug.Repr
 
 // Type aliases

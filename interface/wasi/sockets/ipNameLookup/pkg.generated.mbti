@@ -16,9 +16,13 @@ pub fn resolve_addresses(@network.Network, String) -> Result[ResolveAddressStrea
 #derive(Eq, @debug.Debug)
 pub(all) struct ResolveAddressStream(Int32)
 pub fn ResolveAddressStream::drop(Self) -> Unit
+#deprecated
 pub fn ResolveAddressStream::equal(Self, Self) -> Bool
+#deprecated
+pub fn ResolveAddressStream::not_equal(Self, Self) -> Bool
 pub fn ResolveAddressStream::resolve_next_address(Self) -> Result[@network.IpAddress?, @network.ErrorCode]
 pub fn ResolveAddressStream::subscribe(Self) -> @poll.Pollable
+#deprecated
 pub fn ResolveAddressStream::to_repr(Self) -> @debug.Repr
 
 // Type aliases

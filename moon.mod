@@ -1,6 +1,6 @@
 name = "gmlewis/spin-moonbit-sdk"
 
-version = "0.55.6"
+version = "0.56.0"
 
 import {
   "gmlewis/base64@0.16.15",

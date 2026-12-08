@@ -14,16 +14,20 @@ import {
 pub(all) struct Connection(Int32)
 pub fn Connection::del(Self, Array[String]) -> Result[UInt32, Error_]
 pub fn Connection::drop(Self) -> Unit
+#deprecated
 pub fn Connection::equal(Self, Self) -> Bool
 pub fn Connection::execute(Self, String, Array[RedisParameter]) -> Result[Array[RedisResult], Error_]
 pub fn Connection::get(Self, String) -> Result[FixedArray[Byte]?, Error_]
 pub fn Connection::incr(Self, String) -> Result[Int64, Error_]
+#deprecated
+pub fn Connection::not_equal(Self, Self) -> Bool
 pub fn Connection::open(String) -> Result[Self, Error_]
 pub fn Connection::publish(Self, String, FixedArray[Byte]) -> Result[Unit, Error_]
 pub fn Connection::sadd(Self, String, Array[String]) -> Result[UInt32, Error_]
 pub fn Connection::set(Self, String, FixedArray[Byte]) -> Result[Unit, Error_]
 pub fn Connection::smembers(Self, String) -> Result[Array[String], Error_]
 pub fn Connection::srem(Self, String, Array[String]) -> Result[UInt32, Error_]
+#deprecated
 pub fn Connection::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
@@ -33,7 +37,11 @@ pub(all) enum Error_ {
   TypeError
   Other(String)
 }
+#deprecated
 pub fn Error_::equal(Self, Self) -> Bool
+#deprecated
+pub fn Error_::not_equal(Self, Self) -> Bool
+#deprecated
 pub fn Error_::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
@@ -41,7 +49,11 @@ pub(all) enum RedisParameter {
   Int64(Int64)
   Binary(FixedArray[Byte])
 }
+#deprecated
 pub fn RedisParameter::equal(Self, Self) -> Bool
+#deprecated
+pub fn RedisParameter::not_equal(Self, Self) -> Bool
+#deprecated
 pub fn RedisParameter::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
@@ -51,7 +63,11 @@ pub(all) enum RedisResult {
   Int64(Int64)
   Binary(FixedArray[Byte])
 }
+#deprecated
 pub fn RedisResult::equal(Self, Self) -> Bool
+#deprecated
+pub fn RedisResult::not_equal(Self, Self) -> Bool
+#deprecated
 pub fn RedisResult::to_repr(Self) -> @debug.Repr
 
 // Type aliases

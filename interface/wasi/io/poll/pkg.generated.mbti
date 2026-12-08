@@ -15,8 +15,12 @@ pub fn poll(Array[Pollable]) -> FixedArray[UInt32]
 pub(all) struct Pollable(Int32)
 pub fn Pollable::block(Self) -> Unit
 pub fn Pollable::drop(Self) -> Unit
+#deprecated
 pub fn Pollable::equal(Self, Self) -> Bool
+#deprecated
+pub fn Pollable::not_equal(Self, Self) -> Bool
 pub fn Pollable::ready(Self) -> Bool
+#deprecated
 pub fn Pollable::to_repr(Self) -> @debug.Repr
 
 // Type aliases

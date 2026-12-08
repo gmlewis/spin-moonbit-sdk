@@ -19,7 +19,11 @@ pub(all) struct DnsErrorPayload {
   rcode : String?
   info_code : UInt32?
 }
+#deprecated
 pub fn DnsErrorPayload::equal(Self, Self) -> Bool
+#deprecated
+pub fn DnsErrorPayload::not_equal(Self, Self) -> Bool
+#deprecated
 pub fn DnsErrorPayload::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
@@ -64,7 +68,11 @@ pub(all) enum ErrorCode {
   ConfigurationError
   InternalError(String?)
 }
+#deprecated
 pub fn ErrorCode::equal(Self, Self) -> Bool
+#deprecated
+pub fn ErrorCode::not_equal(Self, Self) -> Bool
+#deprecated
 pub fn ErrorCode::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
@@ -72,7 +80,11 @@ pub(all) struct FieldSizePayload {
   field_name : String?
   field_size : UInt32?
 }
+#deprecated
 pub fn FieldSizePayload::equal(Self, Self) -> Bool
+#deprecated
+pub fn FieldSizePayload::not_equal(Self, Self) -> Bool
+#deprecated
 pub fn FieldSizePayload::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
@@ -82,28 +94,40 @@ pub fn Fields::clone(Self) -> Self
 pub fn Fields::delete(Self, String) -> Result[Unit, HeaderError]
 pub fn Fields::drop(Self) -> Unit
 pub fn Fields::entries(Self) -> Array[(String, FixedArray[Byte])]
+#deprecated
 pub fn Fields::equal(Self, Self) -> Bool
 pub fn Fields::fields() -> Self
 pub fn Fields::from_list(Array[(String, FixedArray[Byte])]) -> Result[Self, HeaderError]
 pub fn Fields::get(Self, String) -> Array[FixedArray[Byte]]
 pub fn Fields::has(Self, String) -> Bool
+#deprecated
+pub fn Fields::not_equal(Self, Self) -> Bool
 pub fn Fields::set(Self, String, Array[FixedArray[Byte]]) -> Result[Unit, HeaderError]
+#deprecated
 pub fn Fields::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
 pub(all) struct FutureIncomingResponse(Int32)
 pub fn FutureIncomingResponse::drop(Self) -> Unit
+#deprecated
 pub fn FutureIncomingResponse::equal(Self, Self) -> Bool
 pub fn FutureIncomingResponse::get(Self) -> Result[Result[IncomingResponse, ErrorCode], Unit]?
+#deprecated
+pub fn FutureIncomingResponse::not_equal(Self, Self) -> Bool
 pub fn FutureIncomingResponse::subscribe(Self) -> @poll.Pollable
+#deprecated
 pub fn FutureIncomingResponse::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
 pub(all) struct FutureTrailers(Int32)
 pub fn FutureTrailers::drop(Self) -> Unit
+#deprecated
 pub fn FutureTrailers::equal(Self, Self) -> Bool
 pub fn FutureTrailers::get(Self) -> Result[Result[Fields?, ErrorCode], Unit]?
+#deprecated
+pub fn FutureTrailers::not_equal(Self, Self) -> Bool
 pub fn FutureTrailers::subscribe(Self) -> @poll.Pollable
+#deprecated
 pub fn FutureTrailers::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
@@ -112,15 +136,23 @@ pub(all) enum HeaderError {
   Forbidden
   Immutable
 }
+#deprecated
 pub fn HeaderError::equal(Self, Self) -> Bool
+#deprecated
+pub fn HeaderError::not_equal(Self, Self) -> Bool
+#deprecated
 pub fn HeaderError::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
 pub(all) struct IncomingBody(Int32)
 pub fn IncomingBody::drop(Self) -> Unit
+#deprecated
 pub fn IncomingBody::equal(Self, Self) -> Bool
 pub fn IncomingBody::finish(Self) -> FutureTrailers
+#deprecated
+pub fn IncomingBody::not_equal(Self, Self) -> Bool
 pub fn IncomingBody::stream(Self) -> Result[@streams.InputStream, Unit]
+#deprecated
 pub fn IncomingBody::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
@@ -128,20 +160,28 @@ pub(all) struct IncomingRequest(Int32)
 pub fn IncomingRequest::authority(Self) -> String?
 pub fn IncomingRequest::consume(Self) -> Result[IncomingBody, Unit]
 pub fn IncomingRequest::drop(Self) -> Unit
+#deprecated
 pub fn IncomingRequest::equal(Self, Self) -> Bool
 pub fn IncomingRequest::headers(Self) -> Fields
 pub fn IncomingRequest::method_(Self) -> Method
+#deprecated
+pub fn IncomingRequest::not_equal(Self, Self) -> Bool
 pub fn IncomingRequest::path_with_query(Self) -> String?
 pub fn IncomingRequest::scheme(Self) -> Scheme?
+#deprecated
 pub fn IncomingRequest::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
 pub(all) struct IncomingResponse(Int32)
 pub fn IncomingResponse::consume(Self) -> Result[IncomingBody, Unit]
 pub fn IncomingResponse::drop(Self) -> Unit
+#deprecated
 pub fn IncomingResponse::equal(Self, Self) -> Bool
 pub fn IncomingResponse::headers(Self) -> Fields
+#deprecated
+pub fn IncomingResponse::not_equal(Self, Self) -> Bool
 pub fn IncomingResponse::status(Self) -> UInt32
+#deprecated
 pub fn IncomingResponse::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
@@ -157,14 +197,22 @@ pub(all) enum Method {
   Patch
   Other(String)
 }
+#deprecated
 pub fn Method::equal(Self, Self) -> Bool
+#deprecated
+pub fn Method::not_equal(Self, Self) -> Bool
+#deprecated
 pub fn Method::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
 pub(all) struct OutgoingBody(Int32)
 pub fn OutgoingBody::drop(Self) -> Unit
+#deprecated
 pub fn OutgoingBody::equal(Self, Self) -> Bool
 pub fn OutgoingBody::finish(Self, Fields?) -> Result[Unit, ErrorCode]
+#deprecated
+pub fn OutgoingBody::not_equal(Self, Self) -> Bool
+#deprecated
 pub fn OutgoingBody::to_repr(Self) -> @debug.Repr
 pub fn OutgoingBody::write(Self) -> Result[@streams.OutputStream, Unit]
 
@@ -173,9 +221,12 @@ pub(all) struct OutgoingRequest(Int32)
 pub fn OutgoingRequest::authority(Self) -> String?
 pub fn OutgoingRequest::body(Self) -> Result[OutgoingBody, Unit]
 pub fn OutgoingRequest::drop(Self) -> Unit
+#deprecated
 pub fn OutgoingRequest::equal(Self, Self) -> Bool
 pub fn OutgoingRequest::headers(Self) -> Fields
 pub fn OutgoingRequest::method_(Self) -> Method
+#deprecated
+pub fn OutgoingRequest::not_equal(Self, Self) -> Bool
 pub fn OutgoingRequest::outgoing_request(Fields) -> Self
 pub fn OutgoingRequest::path_with_query(Self) -> String?
 pub fn OutgoingRequest::scheme(Self) -> Scheme?
@@ -183,17 +234,22 @@ pub fn OutgoingRequest::set_authority(Self, String?) -> Result[Unit, Unit]
 pub fn OutgoingRequest::set_method(Self, Method) -> Result[Unit, Unit]
 pub fn OutgoingRequest::set_path_with_query(Self, String?) -> Result[Unit, Unit]
 pub fn OutgoingRequest::set_scheme(Self, Scheme?) -> Result[Unit, Unit]
+#deprecated
 pub fn OutgoingRequest::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
 pub(all) struct OutgoingResponse(Int32)
 pub fn OutgoingResponse::body(Self) -> Result[OutgoingBody, Unit]
 pub fn OutgoingResponse::drop(Self) -> Unit
+#deprecated
 pub fn OutgoingResponse::equal(Self, Self) -> Bool
 pub fn OutgoingResponse::headers(Self) -> Fields
+#deprecated
+pub fn OutgoingResponse::not_equal(Self, Self) -> Bool
 pub fn OutgoingResponse::outgoing_response(Fields) -> Self
 pub fn OutgoingResponse::set_status_code(Self, UInt32) -> Result[Unit, Unit]
 pub fn OutgoingResponse::status_code(Self) -> UInt32
+#deprecated
 pub fn OutgoingResponse::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
@@ -201,19 +257,27 @@ pub(all) struct RequestOptions(Int32)
 pub fn RequestOptions::between_bytes_timeout(Self) -> UInt64?
 pub fn RequestOptions::connect_timeout(Self) -> UInt64?
 pub fn RequestOptions::drop(Self) -> Unit
+#deprecated
 pub fn RequestOptions::equal(Self, Self) -> Bool
 pub fn RequestOptions::first_byte_timeout(Self) -> UInt64?
+#deprecated
+pub fn RequestOptions::not_equal(Self, Self) -> Bool
 pub fn RequestOptions::request_options() -> Self
 pub fn RequestOptions::set_between_bytes_timeout(Self, UInt64?) -> Result[Unit, Unit]
 pub fn RequestOptions::set_connect_timeout(Self, UInt64?) -> Result[Unit, Unit]
 pub fn RequestOptions::set_first_byte_timeout(Self, UInt64?) -> Result[Unit, Unit]
+#deprecated
 pub fn RequestOptions::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
 pub(all) struct ResponseOutparam(Int32)
 pub fn ResponseOutparam::drop(Self) -> Unit
+#deprecated
 pub fn ResponseOutparam::equal(Self, Self) -> Bool
+#deprecated
+pub fn ResponseOutparam::not_equal(Self, Self) -> Bool
 pub fn ResponseOutparam::set(Self, Result[OutgoingResponse, ErrorCode]) -> Unit
+#deprecated
 pub fn ResponseOutparam::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
@@ -222,7 +286,11 @@ pub(all) enum Scheme {
   Https
   Other(String)
 }
+#deprecated
 pub fn Scheme::equal(Self, Self) -> Bool
+#deprecated
+pub fn Scheme::not_equal(Self, Self) -> Bool
+#deprecated
 pub fn Scheme::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
@@ -230,7 +298,11 @@ pub(all) struct TlsAlertReceivedPayload {
   alert_id : Byte?
   alert_message : String?
 }
+#deprecated
 pub fn TlsAlertReceivedPayload::equal(Self, Self) -> Bool
+#deprecated
+pub fn TlsAlertReceivedPayload::not_equal(Self, Self) -> Bool
+#deprecated
 pub fn TlsAlertReceivedPayload::to_repr(Self) -> @debug.Repr
 
 // Type aliases

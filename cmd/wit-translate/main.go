@@ -3,16 +3,17 @@
 // wit-translate runs `wit-bindgen moonbit` and then translates its output into
 // the "beautiful" Spin SDK structure that this repository has always used.
 //
-// wit-bindgen's MoonBit backend emits:
+// wit-bindgen's MoonBit backend (0.64.x) emits:
 //
-//	moon.mod.json
-//	gen/{ffi.mbt,moon.pkg.json}
-//	gen/interface/<ns>/<pkg>/<iface>/{top.mbt,ffi.mbt,moon.pkg.json}   (world exports)
-//	interface/<ns>/<pkg>/<iface>/{top.mbt,ffi.mbt,moon.pkg.json,README.md}
-//	world/<world>/{import.mbt,ffi_import.mbt,moon.pkg.json}
+//	moon.mod
+//	gen/{ffi.mbt,moon.pkg}
+//	gen/interface/<ns>/<pkg>/<iface>/{top.mbt,ffi.mbt,moon.pkg}   (world exports)
+//	interface/<ns>/<pkg>/<iface>/{top.mbt,ffi.mbt,moon.pkg,README.md}
+//	world/<world>/{import.mbt,ffi_import.mbt,moon.pkg}
 //
-// with private `mbt_ffi_*` primitives duplicated into every generated package,
-// kebab-case directory names, and the deprecated JSON manifest files.
+// with private `mbt_ffi_*` primitives duplicated into every generated package
+// and kebab-case directory names. Older releases (0.62.0 and earlier) emit the
+// same tree with the deprecated moon.mod.json / moon.pkg.json manifests.
 //
 // This program turns that into:
 //
@@ -20,17 +21,19 @@
 //	gen/{moon.pkg,ffi.mbt}      (thin `cabi_realloc` wrapper + link options)
 //	interface/<ns>/<pkg>/<iface>/{moon.pkg,top.mbt,ffi.mbt,README.md}
 //
-// Exactly like the original layout: one shared `@ffi` package, camelCase
-// interface directories, `moon.pkg` rather than `moon.pkg.json`, no `world/`
-// directory, and no generated export trampoline (the application supplies
-// `cabi_realloc` + `wasmExportHandle` itself).
+// A shared `@ffi` package, camelCase interface directories, `moon.pkg` rather
+// than `moon.pkg.json`, no `world/` directory, and no generated export
+// trampoline (the application supplies `cabi_realloc` + `wasmExportHandle`).
 //
-// Finally, the methods of every derived trait (`Debug`, `Eq`, `Show`) are
-// promoted with an explicit `pub extend`, because moonc deprecates the implicit
-// promotion it applies to `derive(...)` and warns about it.
+// Finally, the methods of every derived trait (`Debug`, `Eq`) are promoted with
+// an explicit `pub extend`. wit-bindgen 0.64 does this itself; the translator
+// fills in any promotion it omitted so that moonc does not warn about its
+// deprecated implicit promotion.
 //
 // It must be run from the `wit/` directory (or via wit/run-wit-bindgen.sh),
-// with `wit-bindgen` (>= 0.62.0) and `moon` in $PATH.
+// with `wit-bindgen` 0.64.x (the version the generated headers record) and
+// `moon` in $PATH. Older releases (0.62.0 and earlier) still work through the
+// moon.mod.json/moon.pkg.json migration step.
 package main
 
 import (
@@ -137,7 +140,7 @@ func main() {
 		witPath  = flag.String("wit", ".", "path to the WIT directory handed to wit-bindgen")
 		repoRoot = flag.String("repo", "..", "path to the SDK repository root")
 		wb       = flag.String("wit-bindgen", envOr("WIT_BINDGEN", "wit-bindgen"), "wit-bindgen executable")
-		derive   = flag.String("derive", "debug,eq", "comma-separated `--derive-*` options; use `show,eq` to reproduce the pre-0.62 output")
+		derive   = flag.String("derive", "debug,eq", "comma-separated `--derive-*` options (wit-bindgen 0.64 dropped Show)")
 		keep     = flag.Bool("keep", false, "keep the temporary wit-bindgen output directory")
 		dryRun   = flag.Bool("n", false, "translate but do not install into the repository")
 	)
@@ -169,9 +172,11 @@ func main() {
 	args = append(args, absWit)
 	run("", *wb, args...)
 
-	// 2. Let `moon fmt` do two jobs at once: migrate the deprecated
-	// moon.mod.json/moon.pkg.json manifests to moon.mod/moon.pkg, and format
-	// the generated MoonBit source (wit-bindgen emits unformatted code).
+	// 2. Let `moon fmt` do two jobs at once: migrate older manifests
+	// (0.62.0 and earlier emit moon.mod.json/moon.pkg.json) to moon.mod/
+	// moon.pkg, and format the generated MoonBit source (wit-bindgen emits
+	// unformatted code). wit-bindgen 0.64 emits moon.pkg directly, so the
+	// migration is a no-op there.
 	run(tmp, "moon", "fmt")
 	os.RemoveAll(filepath.Join(tmp, "_build"))
 
@@ -202,7 +207,7 @@ func main() {
 	writeFFIPackage(tmp, ffiVersion, defs)
 
 	// 8. Write the `gen` package.
-	writeGenPackage(tmp, ffiVersion)
+	writeGenPackage(tmp, ffiVersion, defs)
 
 	// 9. Drop the `warnings = "-44"` suppression wit-bindgen puts in every
 	// package: after hoisting it is only needed where inline wasm remains,
@@ -529,12 +534,17 @@ func mbtFiles(root string) []string {
 	return files
 }
 
+// exportNameAttrRE matches a `#export_name(...)` attribute. wit-bindgen 0.64
+// attaches one to the program-entrance `cabi_realloc`; the `ffi` package is a
+// plain library, and the application owns the export, so it must be dropped.
+var exportNameAttrRE = regexp.MustCompile(`(?m)^#export_name\([^)]*\)\n`)
+
 // writeFFIPackage creates the shared ffi package from the hoisted definitions.
 func writeFFIPackage(tmp, version string, defs []ffiDef) {
 	var b strings.Builder
 	fmt.Fprintf(&b, "// Generated by `wit-bindgen` %v. DO NOT EDIT!\n", version)
 	for _, d := range defs {
-		body := d.body
+		body := exportNameAttrRE.ReplaceAllString(d.body, "")
 		// Rename the definition itself and make it public.
 		switch {
 		case strings.Contains(body, "pub fn "+d.full):
@@ -564,33 +574,84 @@ func writeFFIPackage(tmp, version string, defs []ffiDef) {
 // step 8: the `gen` package
 // ---------------------------------------------------------------------------
 
-// genFFI is the thin program-entrance wrapper the application imports.
-const genFFI = "// Generated by `wit-bindgen` %[1]v. DO NOT EDIT!\n" + `
-///|
-pub fn cabi_realloc(
-  src_offset : Int,
-  src_size : Int,
-  _dst_alignment : Int,
-  dst_size : Int,
-) -> Int {
-  @ffi.cabi_realloc(src_offset, src_size, _dst_alignment, dst_size)
-}
+// genManifest is the package-kind declaration the `gen` manifest needs. Unlike
+// the artifact packages, `gen` is an ordinary library: the application supplies
+// the exported `cabi_realloc`/`wasmExportHandle` wrappers (see
+// examples/hello-world/external-exports.mbt). wit-bindgen 0.62 emitted a
+// deprecated `exports` list here and 0.64 marks `gen` as a foreign library;
+// neither is what this SDK wants.
+const genManifest = `pkgtype(kind: "library")
 `
 
-// writeGenPackage replaces gen/ffi.mbt with the thin wrapper and fixes up the
-// link configuration that wit-bindgen emitted.
-func writeGenPackage(tmp, version string) {
+var (
+	// cabiReallocSigRE extracts the declaration of the hoisted cabi_realloc
+	// primitive, so that the wrapper in gen/ffi.mbt always matches the ABI types
+	// wit-bindgen emitted instead of hard-coding them. The definition is matched
+	// before hoisting renames `mbt_ffi_cabi_realloc` to `cabi_realloc`.
+	cabiReallocSigRE = regexp.MustCompile(`(?s)\bpub fn (?:mbt_ffi_)?cabi_realloc\s*\((.*?)\)\s*->\s*[^\n{]+?\s*\{`)
+
+	// exportsKeyRE matches the deprecated `exports` entry of a wasm link
+	// configuration, together with the line it occupies; its value is a flat
+	// array of strings. wit-bindgen 0.64 no longer emits it, but 0.62 does.
+	exportsKeyRE = regexp.MustCompile(`(?s)\n[ \t]*"exports"\s*:\s*\[[^\]]*\]\s*,?`)
+
+	// pkgtypeRE matches the package-kind declaration. wit-bindgen 0.64 marks
+	// `gen` as a foreign library; this SDK's `gen` is a plain library, so the
+	// kind is rewritten.
+	pkgtypeRE = regexp.MustCompile(`(?m)^pkgtype\(kind: "[^"]*"\)`)
+)
+
+// writeGenPackage replaces gen/ffi.mbt with a thin wrapper whose signature is
+// copied from the hoisted @ffi primitive, and rewrites gen/moon.pkg so that it
+// declares an ordinary library and does not use wit-bindgen's deprecated
+// `exports` list.
+func writeGenPackage(tmp, version string, defs []ffiDef) {
 	dir := filepath.Join(tmp, genDir)
 	if !fileExists(dir) {
 		log.Fatalf("%v was not generated", dir)
 	}
-	writeFile(filepath.Join(dir, "ffi.mbt"), fmt.Sprintf(genFFI, version))
+	writeFile(filepath.Join(dir, "ffi.mbt"), genFFI(version, defs))
 
 	pkgPath := filepath.Join(dir, "moon.pkg")
-	src := readFile(pkgPath)
-	// `cabi_realloc` now lives in gen/ffi.mbt under its own name.
-	src = strings.ReplaceAll(src, `"mbt_ffi_cabi_realloc:cabi_realloc"`, `"cabi_realloc:cabi_realloc"`)
-	writeFile(pkgPath, src)
+	src := exportsKeyRE.ReplaceAllString(readFile(pkgPath), "")
+	if pkgtypeRE.MatchString(src) {
+		src = pkgtypeRE.ReplaceAllString(src, `pkgtype(kind: "library")`)
+	} else {
+		src = genManifest + "\n" + src
+	}
+	writeFile(pkgPath, tidyPkg(src))
+}
+
+// genFFI renders the thin `cabi_realloc` wrapper the application imports.
+func genFFI(version string, defs []ffiDef) string {
+	for _, d := range defs {
+		if d.name != "cabi_realloc" {
+			continue
+		}
+		m := cabiReallocSigRE.FindStringSubmatch(d.body)
+		if m == nil {
+			log.Fatalf("cannot find the signature of cabi_realloc in:\n%v", d.body)
+		}
+		decl := strings.TrimRight(strings.TrimSuffix(m[0], "{"), " \t\n")
+		decl = strings.Replace(decl, d.full, d.name, 1)
+		var args []string
+		for _, p := range strings.Split(m[1], ",") {
+			p = strings.TrimSpace(p)
+			if p == "" {
+				continue
+			}
+			name, _, ok := strings.Cut(p, ":")
+			if !ok {
+				log.Fatalf("cannot parse cabi_realloc parameter %q", p)
+			}
+			args = append(args, strings.TrimSpace(name))
+		}
+		return fmt.Sprintf(
+			"// Generated by `wit-bindgen` %v. DO NOT EDIT!\n\n///|\n%v {\n  @ffi.cabi_realloc(%v)\n}\n",
+			version, decl, strings.Join(args, ", "))
+	}
+	log.Fatalf("the hoisted FFI primitives do not include cabi_realloc")
+	return ""
 }
 
 // ---------------------------------------------------------------------------
@@ -703,12 +764,25 @@ var (
 	deriveRE = regexp.MustCompile(`derive\(([^)\n]*)\)`)
 
 	// typeDeclRE matches the `struct <name>` / `enum <name>` part of a type
-	// declaration, which is where a `derive(...)`d type's name comes from. For a
-	// tuple struct it is the line that carries the `derive(...)`; for an enum or
-	// a record struct it is the first line of the declaration, whose `derive(...)`
-	// sits on the closing brace.
-	typeDeclRE = regexp.MustCompile(`^(?:pub(?:\(all\))?\s+)?(?:struct|enum)\s+([A-Za-z_][A-Za-z0-9_]*)`)
+	// declaration, which is where a `derive(...)`d type's name comes from. It is
+	// applied to a whole top-level item, because `moon fmt` (>= moonc 0.10.20)
+	// rewrites `} derive(Debug, Eq)` into a `#derive(Debug, Eq)` attribute on the
+	// line *before* the declaration.
+	typeDeclRE = regexp.MustCompile(`(?m)^[ \t]*(?:pub(?:\(all\))?\s+)?(?:struct|enum)\s+([A-Za-z_][A-Za-z0-9_]*)`)
+
+	// extendRE matches a promotion that wit-bindgen 0.64 already emits itself,
+	// e.g. `pub extend Foo with Eq::{not_equal, equal}`.
+	extendRE = regexp.MustCompile(`(?m)^pub extend ([A-Za-z_][A-Za-z0-9_]*) with ([@A-Za-z_][@A-Za-z0-9_.]*)::`)
 )
+
+// traitBase returns the bare trait name of a possibly qualified spelling such
+// as `@debug.Debug`.
+func traitBase(t string) string {
+	if i := strings.LastIndexAny(t, ".@"); i >= 0 {
+		return t[i+1:]
+	}
+	return t
+}
 
 // addDerivePromotions appends a `pub extend` declaration to every type whose
 // derived trait methods moonc would otherwise promote implicitly, and adds the
@@ -748,51 +822,67 @@ func addDerivePromotions(root string) {
 // that the promotion of their derived trait methods is explicit. It returns the
 // new source, the number of `pub extend` declarations added, and the core
 // packages the file now needs to import.
+//
+// It works item by item rather than line by line: `moon fmt` may put the
+// `#derive(...)` attribute either before the declaration (current form) or,
+// historically, the `derive(...)` clause after it, and the attribute and the
+// declaration always share one `///|` item.
 func promoteDerivedMethods(src string) (string, int, []string) {
-	lines := strings.Split(src, "\n")
+	header, items := splitItems(src)
+	if len(items) == 0 {
+		return src, 0, nil
+	}
+	// wit-bindgen 0.64 emits the explicit promotions itself; only add the ones
+	// that are missing, so that a type never gets two `pub extend` declarations
+	// for the same trait.
+	existing := map[string]bool{}
+	for _, item := range items {
+		for _, m := range extendRE.FindAllStringSubmatch(item, -1) {
+			existing[m[1]+"|"+traitBase(m[2])] = true
+		}
+	}
 	var (
-		out      = make([]string, 0, len(lines))
+		out      = make([]string, 0, len(items))
 		added    int
 		coreDirs []string
-		typeName string
 	)
-	for _, line := range lines {
-		if m := typeDeclRE.FindStringSubmatch(line); m != nil {
-			typeName = m[1]
-		}
-		out = append(out, line)
-		m := deriveRE.FindStringSubmatch(line)
+	for _, item := range items {
+		out = append(out, item)
+		m := deriveRE.FindStringSubmatch(item)
 		if m == nil {
 			continue
 		}
-		if typeName == "" {
-			log.Fatalf("found a `derive(...)` with no preceding type declaration:\n%v", line)
+		tm := typeDeclRE.FindStringSubmatch(item)
+		if tm == nil {
+			log.Fatalf("found a `derive(...)` with no type declaration:\n%v", item)
 		}
+		typeName := tm[1]
 		derives := strings.Split(m[1], ",")
 		for _, p := range derivePromotions {
 			if !hasDerive(derives, p.derive) {
+				continue
+			}
+			if existing[typeName+"|"+traitBase(p.trait)] {
 				continue
 			}
 			if p.coreDir != "" {
 				coreDirs = append(coreDirs, p.coreDir)
 			}
 			if p.plain != "" {
-				out = append(out, "", "///|", extendDecl(typeName, p.trait, p.plain))
+				out = append(out, extendDecl(typeName, p.trait, p.plain))
 				added++
 			}
 			if p.deprecated != "" {
-				out = append(out, "", "///|",
+				out = append(out, strings.Join([]string{
 					fmt.Sprintf("#deprecated(%q, skip_current_package=true)", p.reason),
 					"#doc(hidden)",
-					extendDecl(typeName, p.trait, p.deprecated))
+					extendDecl(typeName, p.trait, p.deprecated),
+				}, "\n"))
 				added++
 			}
 		}
-		// One `derive(...)` per declaration: do not let a stray one pick up the
-		// name of the type declared before it.
-		typeName = ""
 	}
-	return strings.Join(out, "\n"), added, coreDirs
+	return rebuild(header, out), added, coreDirs
 }
 
 // extendDecl renders `pub extend <type> with <trait>::{<methods>}`.

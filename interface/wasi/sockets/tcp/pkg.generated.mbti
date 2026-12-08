@@ -19,9 +19,13 @@ pub(all) enum ShutdownType {
   SEND
   BOTH
 }
+#deprecated
 pub fn ShutdownType::equal(Self, Self) -> Bool
 pub fn ShutdownType::from(Int32) -> Self
+#deprecated
+pub fn ShutdownType::not_equal(Self, Self) -> Bool
 pub fn ShutdownType::ordinal(Self) -> Int32
+#deprecated
 pub fn ShutdownType::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
@@ -29,6 +33,7 @@ pub(all) struct TcpSocket(Int32)
 pub fn TcpSocket::accept(Self) -> Result[(Self, @streams.InputStream, @streams.OutputStream), @network.ErrorCode]
 pub fn TcpSocket::address_family(Self) -> @network.IpAddressFamily
 pub fn TcpSocket::drop(Self) -> Unit
+#deprecated
 pub fn TcpSocket::equal(Self, Self) -> Bool
 pub fn TcpSocket::finish_bind(Self) -> Result[Unit, @network.ErrorCode]
 pub fn TcpSocket::finish_connect(Self) -> Result[(@streams.InputStream, @streams.OutputStream), @network.ErrorCode]
@@ -40,6 +45,8 @@ pub fn TcpSocket::keep_alive_enabled(Self) -> Result[Bool, @network.ErrorCode]
 pub fn TcpSocket::keep_alive_idle_time(Self) -> Result[UInt64, @network.ErrorCode]
 pub fn TcpSocket::keep_alive_interval(Self) -> Result[UInt64, @network.ErrorCode]
 pub fn TcpSocket::local_address(Self) -> Result[@network.IpSocketAddress, @network.ErrorCode]
+#deprecated
+pub fn TcpSocket::not_equal(Self, Self) -> Bool
 pub fn TcpSocket::receive_buffer_size(Self) -> Result[UInt64, @network.ErrorCode]
 pub fn TcpSocket::remote_address(Self) -> Result[@network.IpSocketAddress, @network.ErrorCode]
 pub fn TcpSocket::send_buffer_size(Self) -> Result[UInt64, @network.ErrorCode]
@@ -56,6 +63,7 @@ pub fn TcpSocket::start_bind(Self, @network.Network, @network.IpSocketAddress) -
 pub fn TcpSocket::start_connect(Self, @network.Network, @network.IpSocketAddress) -> Result[Unit, @network.ErrorCode]
 pub fn TcpSocket::start_listen(Self) -> Result[Unit, @network.ErrorCode]
 pub fn TcpSocket::subscribe(Self) -> @poll.Pollable
+#deprecated
 pub fn TcpSocket::to_repr(Self) -> @debug.Repr
 
 // Type aliases

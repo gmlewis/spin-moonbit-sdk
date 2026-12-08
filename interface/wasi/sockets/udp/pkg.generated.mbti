@@ -17,15 +17,23 @@ pub(all) struct IncomingDatagram {
   data : FixedArray[Byte]
   remote_address : @network.IpSocketAddress
 }
+#deprecated
 pub fn IncomingDatagram::equal(Self, Self) -> Bool
+#deprecated
+pub fn IncomingDatagram::not_equal(Self, Self) -> Bool
+#deprecated
 pub fn IncomingDatagram::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
 pub(all) struct IncomingDatagramStream(Int32)
 pub fn IncomingDatagramStream::drop(Self) -> Unit
+#deprecated
 pub fn IncomingDatagramStream::equal(Self, Self) -> Bool
+#deprecated
+pub fn IncomingDatagramStream::not_equal(Self, Self) -> Bool
 pub fn IncomingDatagramStream::receive(Self, UInt64) -> Result[Array[IncomingDatagram], @network.ErrorCode]
 pub fn IncomingDatagramStream::subscribe(Self) -> @poll.Pollable
+#deprecated
 pub fn IncomingDatagramStream::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
@@ -33,25 +41,36 @@ pub(all) struct OutgoingDatagram {
   data : FixedArray[Byte]
   remote_address : @network.IpSocketAddress?
 }
+#deprecated
 pub fn OutgoingDatagram::equal(Self, Self) -> Bool
+#deprecated
+pub fn OutgoingDatagram::not_equal(Self, Self) -> Bool
+#deprecated
 pub fn OutgoingDatagram::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
 pub(all) struct OutgoingDatagramStream(Int32)
 pub fn OutgoingDatagramStream::check_send(Self) -> Result[UInt64, @network.ErrorCode]
 pub fn OutgoingDatagramStream::drop(Self) -> Unit
+#deprecated
 pub fn OutgoingDatagramStream::equal(Self, Self) -> Bool
+#deprecated
+pub fn OutgoingDatagramStream::not_equal(Self, Self) -> Bool
 pub fn OutgoingDatagramStream::send(Self, Array[OutgoingDatagram]) -> Result[UInt64, @network.ErrorCode]
 pub fn OutgoingDatagramStream::subscribe(Self) -> @poll.Pollable
+#deprecated
 pub fn OutgoingDatagramStream::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
 pub(all) struct UdpSocket(Int32)
 pub fn UdpSocket::address_family(Self) -> @network.IpAddressFamily
 pub fn UdpSocket::drop(Self) -> Unit
+#deprecated
 pub fn UdpSocket::equal(Self, Self) -> Bool
 pub fn UdpSocket::finish_bind(Self) -> Result[Unit, @network.ErrorCode]
 pub fn UdpSocket::local_address(Self) -> Result[@network.IpSocketAddress, @network.ErrorCode]
+#deprecated
+pub fn UdpSocket::not_equal(Self, Self) -> Bool
 pub fn UdpSocket::receive_buffer_size(Self) -> Result[UInt64, @network.ErrorCode]
 pub fn UdpSocket::remote_address(Self) -> Result[@network.IpSocketAddress, @network.ErrorCode]
 pub fn UdpSocket::send_buffer_size(Self) -> Result[UInt64, @network.ErrorCode]
@@ -61,6 +80,7 @@ pub fn UdpSocket::set_unicast_hop_limit(Self, Byte) -> Result[Unit, @network.Err
 pub fn UdpSocket::start_bind(Self, @network.Network, @network.IpSocketAddress) -> Result[Unit, @network.ErrorCode]
 pub fn UdpSocket::stream(Self, @network.IpSocketAddress?) -> Result[(IncomingDatagramStream, OutgoingDatagramStream), @network.ErrorCode]
 pub fn UdpSocket::subscribe(Self) -> @poll.Pollable
+#deprecated
 pub fn UdpSocket::to_repr(Self) -> @debug.Repr
 pub fn UdpSocket::unicast_hop_limit(Self) -> Result[Byte, @network.ErrorCode]
 

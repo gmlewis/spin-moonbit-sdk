@@ -17,19 +17,27 @@ pub(all) enum Error_ {
   AccessDenied
   Other(String)
 }
+#deprecated
 pub fn Error_::equal(Self, Self) -> Bool
+#deprecated
+pub fn Error_::not_equal(Self, Self) -> Bool
+#deprecated
 pub fn Error_::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Store(Int32)
 pub fn Store::delete(Self, String) -> Result[Unit, Error_]
 pub fn Store::drop(Self) -> Unit
+#deprecated
 pub fn Store::equal(Self, Self) -> Bool
 pub fn Store::exists(Self, String) -> Result[Bool, Error_]
 pub fn Store::get(Self, String) -> Result[FixedArray[Byte]?, Error_]
 pub fn Store::get_keys(Self) -> Result[Array[String], Error_]
+#deprecated
+pub fn Store::not_equal(Self, Self) -> Bool
 pub fn Store::open(String) -> Result[Self, Error_]
 pub fn Store::set(Self, String, FixedArray[Byte]) -> Result[Unit, Error_]
+#deprecated
 pub fn Store::to_repr(Self) -> @debug.Repr
 
 // Type aliases
