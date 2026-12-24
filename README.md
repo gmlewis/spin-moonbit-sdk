@@ -96,9 +96,9 @@ The code has been updated to support compiler:
 
 ```bash
 $ moon version --all
-moon 0.1.20261207 (454d7df 2026-12-07) ~/.moon/bin/moon
-moonc v1.0.0-rc2+ca74ebe6d (2026-12-04) ~/.moon/bin/moonc
-moonrun 0.1.20261207 (454d7df 2026-12-07) ~/.moon/bin/moonrun
+moon 0.1.20261218 (6ec65ea 2026-12-18) ~/.moon/bin/moon
+moonc v1.0.0-rc3+59b6157b9 (2026-12-22) ~/.moon/bin/moonc
+moonrun 0.1.20261218 (6ec65ea 2026-12-18) ~/.moon/bin/moonrun
 
 and generator:
 
